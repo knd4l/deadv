@@ -1,0 +1,110 @@
+<div class="sb-nav-fixed bg-light">
+
+  <div id="layoutSidenav">
+    <div id="layoutSidenav_content">
+
+      <main class="container-fluid px-4">
+
+        <!-- TÍTULO -->
+        <div class="card shadow border-0 my-4">
+          <div class="card-header bg-institucional text-center">
+            <h4 class="mb-0"><b>LISTA DE FORMATOS 01</b></h4>
+          </div>
+          
+          <div class="card-body">
+
+            <div class="table-responsive">
+
+              <table class="table table-bordered table-hover table-custom text-center align-middle">
+
+                <thead>
+                  <tr>
+                    <th>Tipo Capacitación</th>
+                    <th>Institución</th>
+                    <th>Modalidad</th>
+                    <th>Contacto</th>
+                    <th>Teléfono</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  <tr *ngFor="let formato of listaformatos1 | paginate: { itemsPerPage: 30, currentPage: pages }">
+                    <td>{{ formato.tipo_capac_nombre }}</td>
+                    <td>{{ formato.formato1_institucion }}</td>
+                    <td>{{ formato.modalidad_nombre }}</td>
+                    <td>{{ formato.formato1_persona_contacto }}</td>
+                    <td>{{ formato.formato1_telefono }}</td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-institucional"
+                        (click)="verFormularioPDF(formato.id)">
+                        <i class="fa fa-file-pdf"></i> Ver
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="listaformatos1?.length === 0">
+                    <td colspan="6" class="text-muted text-center">
+                      No existen registros
+                    </td>
+                  </tr>
+
+                </tbody>
+
+              </table>
+            </div>
+
+            <!-- PAGINACIÓN -->
+            <div class="d-flex justify-content-center mt-4">
+              <pagination-controls
+                (pageChange)="pages = $event"
+                previousLabel="Anterior"
+                nextLabel="Siguiente">
+              </pagination-controls>
+            </div>
+
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+  </div>
+
+</div>
+<style
+>
+
+/* Header principal */
+.bg-institucional {
+  background-color: var(--institucional);
+  color: #fff;
+}
+
+/* Tabla */
+.table-custom th {
+  background: #f4efe6;
+  color: var(--institucional-sec);
+  font-weight: 700;
+}
+
+.table-custom td {
+  vertical-align: middle;
+}
+
+/* Botón institucional */
+.btn-institucional {
+  background-color: var(--institucional);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+.btn-institucional:hover {
+  background-color: var(--institucional-sec);
+  color: #fff;
+}
+
+</style>
