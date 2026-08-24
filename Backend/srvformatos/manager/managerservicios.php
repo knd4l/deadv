@@ -57,12 +57,6 @@ case 'getformato1Reporte':
 	$clsCursos->getformato1Reporte($jdata->d);
 	break;
 
-case 'verdatosRoles':
-	//echo '{"result":"ok"}';
-	$clsCursos = new classServiciosFormatos();
-	$clsCursos->getVerdatosRoles();
-	break;
-
 
 }
 

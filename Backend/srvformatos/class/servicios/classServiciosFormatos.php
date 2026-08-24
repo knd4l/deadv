@@ -189,8 +189,16 @@ public function getTipoCapacitacion(){
     $dataa = new stdClass();
     $dataa->n = 'No registrado';
 
-    $get_Dataa = "SELECT tipo_capac_codigo,tipo_capac_nombre,tipo_capac_modalidad,tipo_capac_estado FROM tipo_capacitacion where tipo_capac_estado='Activo'";
+    //$get_Dataa = "SELECT tipo_capac_codigo,tipo_capac_nombre,tipo_capac_modalidad,tipo_capac_estado FROM tipo_capacitacion where tipo_capac_estado='Activo'";
     
+    $get_Dataa = "SELECT tipo_capac_codigo,
+                     tipo_capac_nombre,
+                     tipo_capac_modalidad,
+                     tipo_capac_estado
+                  FROM tipo_capacitacion
+                  WHERE tipo_capac_estado = 'Activo'
+                  AND tipo_capac_nombre <> 'Alianza / Convenio'";
+                  
     $dbc = $this->getInitDatabase(); //new Database();        
 
     if($dbc->getEstado()->codigo == 0  )

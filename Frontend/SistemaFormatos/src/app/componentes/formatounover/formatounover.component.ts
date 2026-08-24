@@ -216,7 +216,39 @@ export class FormatounoverComponent implements OnInit {
   // ==========================================
   // GENERAR / VER PDF
   // ==========================================
-  verFormularioPDF(idformato1: any): void {
+  private imagenBase64(ruta: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+
+    const imagen = new Image();
+
+    imagen.onload = () => {
+
+      const canvas = document.createElement('canvas');
+
+      canvas.width = imagen.naturalWidth;
+      canvas.height = imagen.naturalHeight;
+
+      const contexto = canvas.getContext('2d');
+
+      if (!contexto) {
+        reject('No se pudo crear el contexto del canvas');
+        return;
+      }
+
+      contexto.drawImage(imagen, 0, 0);
+
+      resolve(canvas.toDataURL('image/png'));
+    };
+
+    imagen.onerror = () => {
+      reject(`No se pudo cargar la imagen: ${ruta}`);
+    };
+
+    imagen.src = ruta;
+  });
+}
+
+  async verFormularioPDF(idformato1: any): Promise<void> {
 
   console.log('ID RECIBIDO:', idformato1);
 
@@ -224,7 +256,7 @@ export class FormatounoverComponent implements OnInit {
     (f: any) => String(f.id) === String(idformato1)
   );
 
-  console.log('FORMATO ENCONTRADO:', formato);
+  /*console.log('FORMATO ENCONTRADO:', formato);
 
 console.log('================================');
 console.log('PRUEBA TEMÁTICAS PDF');
@@ -232,7 +264,7 @@ console.log('FORMATO COMPLETO:', formato);
 console.log('CAMPOS DISPONIBLES:', Object.keys(formato));
 console.log('formato1_tematicas:', formato.formato1_tematicas);
 console.log('tematicas_tentativas:', formato.tematicas_tentativas);
-console.log('================================');
+console.log('================================');*/
 
   if (!formato) {
 
@@ -304,549 +336,621 @@ console.log('================================');
   const documentos = this.getDocumentos(formato);
   const tiposNecesidad = this.textoTiposNecesidad(formato);
 
+
+  // =====================================================
+  // CARGAR IMÁGENES
+  // =====================================================
+
+  const logoEncabezado = await this.imagenBase64(
+  'assets/img/encabezado.jpg');
+
+  const logoPiePagina = await this.imagenBase64(
+  'assets/img/footer.jpeg');
+
+
+  // =====================================================
+  // CREAR PDF
+  // =====================================================
+
+
   const documentDefinition: any = {
 
   pageSize: 'A4',
 
-  pageMargins: [40, 45, 40, 45],
+  // [izquierda, arriba, derecha, abajo]
+  // Aumentamos arriba y abajo para dar espacio a las imágenes
+
+  pageMargins: [40, 80, 40, 80],
+
+  // =====================================================
+  // ENCABEZADO
+  // =====================================================
+
+  header: {
+    image: 'logoEncabezado',
+    width: 500,
+    alignment: 'center',
+    margin: [0, 10, 0, 10]
+  },
 
   content: [
 
     // =====================================================
-    // ENCABEZADO
+    // FORMATO 01
     // =====================================================
-
-    {
-      text: 'FORMATO 01',
-      fontSize: 16,
-      bold: true,
-      alignment: 'center',
-      margin: [0, 0, 0, 5]
-    },
-
 
 
     // =====================================================
     // 1. INFORMACIÓN DE LA INSTITUCIÓN / EMPRESA
     // =====================================================
 
-    
-
     {
-  table: {
+      table: {
 
-    widths: ['35%', '32.5%', '32.5%'],
+        widths: ['35%', '32.5%', '32.5%'],
 
-    body: [
+        body: [
 
-      // TIPO DE NECESIDAD Y OPCIONES
-      [
-        {
-          text: 'TIPO DE NECESIDAD',
-          style: 'tituloSeccion',
-          alignment: 'left',
-          margin: [0, 5, 0, 5]
-        },
-        {
-          colSpan: 2,
-          table: {
-            widths: ['*', 28.35],
-            body: [[
-              {
-                text: tiposNecesidad,
-                margin: [8, 5, 0, 5]
+          [
+            {
+              text: 'TIPO DE' +'\n'+'NECESIDAD',
+              style: 'tituloSeccion',
+              alignment: 'left',
+              margin: [0, 2, 0, 2]
+            },
+            {
+              colSpan: 2,
+              table: {
+                widths: ['*', 28.35],
+                body: [[
+                  {
+                    text: tiposNecesidad,
+                    margin: [5, 1, 0, 1]
+                  },
+                  { 
+                    svg: `
+                      <svg width="30" height="30" viewBox="0 0 30 55">
+                        <g transform="rotate(-90 15 40)">
+                          <text
+                            x="15"
+                            y="45"
+                            text-anchor="middle"
+                            font-family="Arial"
+                            font-size="14"
+                            font-weight="bold">
+                            NSIB
+                          </text>
+                        </g>
+                      </svg>
+                    `,
+                    fillColor: '#FFFF00',
+                    alignment: 'center',
+                    bold: true,
+                    margin: [0, 0, 0, 0],
+                    angle: 90
+                  }
+                ]]
               },
-              {
-                svg: `
-    <svg width="30" height="30" viewBox="0 0 30 55">
-      <g transform="rotate(-90 15 40)">
-        <text
-          x="15"
-          y="45"
-          text-anchor="middle"
-          font-family="Arial"
-          font-size="14"
-          font-weight="bold">
-          NSIB
-        </text>
-      </g>
-    </svg>
-  `,
-                fillColor: '#FFFF00',
-                alignment: 'center',
-                bold: true,
-                margin: [0, 0, 0, 5],
-                angle:90
-              }
-            ]]
-          },
-          layout: 'noBorders'
-        },
-        {}
-      ],
+              layout: 'noBorders'
+            },
+            {}
+          ],
 
-      // TÍTULO: INFORMACIÓN DE LA INSTITUCIÓN / EMPRESA
-      [
-        {
-          text: 'INFORMACIÓN DE LA INSTITUCIÓN / EMPRESA',
-          style: 'tituloSeccion',
-          colSpan: 3,
-          alignment: 'left',
-          margin: [0, 5, 0, 5]
-        },
-        {},
-        {}
-      ],
+          [
+            {
+              text: 'INFORMACIÓN DE LA INSTITUCIÓN / EMPRESA',
+              style: 'tituloSeccion',
+              colSpan: 3,
+              alignment: 'left',
+              margin: [0, 2, 0, 2]
+            },
+            {},
+            {}
+          ],
 
-      // FECHA DE ELABORACIÓN
-      [
-        {
-          text: 'Fecha de elaboración',
-          style: 'campo'
-        },
-        {
-          text: fechaElaboracion || '',
-          colSpan: 2
-        },
-        {}
-      ],
+          [
+            {
+              text: 'Fecha de elaboración',
+              style: 'campo'
+            },
+            {
+              text: fechaElaboracion || '',
+              colSpan: 2
+            },
+            {}
+          ],
 
-      // INSTITUCIÓN / EMPRESA
-      [
-        {
-          text: 'Institución / Empresa',
-          style: 'campo'
-        },
-        {
-          text: formato.formato1_institucion || '',
-          colSpan: 2
-        },
-        {}
-      ],
+          [
+            {
+              text: 'Institución / Empresa',
+              style: 'campo'
+            },
+            {
+              text: formato.formato1_institucion || '',
+              colSpan: 2
+            },
+            {}
+          ],
 
-      // PERSONA DE CONTACTO
-      [
-        {
-          text: 'Persona de contacto',
-          style: 'campo'
-        },
-        {
-          text: formato.formato1_persona_contacto || '',
-          colSpan: 2
-        },
-        {}
-      ],
+          [
+            {
+              text: 'Persona de contacto',
+              style: 'campo'
+            },
+            {
+              text: formato.formato1_persona_contacto || '',
+              colSpan: 2
+            },
+            {}
+          ],
 
-      // TELÉFONO Y E-MAIL 
-      [
-        {
-          text: 'Teléfono',
-          style: 'campo'
+          [
+            {
+              text: 'Teléfono',
+              style: 'campo'
+            },
+            formato.formato1_telefono || '',
+            {
+              text: 'E-mail: ' + (correo || ''),
+              style: 'campo'
+            }
+          ]
+
+        ]
+
+      },
+
+      layout: {
+        hLineWidth: function () {
+          return 0.8;
         },
-        formato.formato1_telefono || '',
-        {
-          text: 'E-mail: ' + (correo || ''),
-          style: 'campo'
+
+        vLineWidth: function () {
+          return 0.8;
+        },
+
+        paddingLeft: function () {
+          return 6;
+        },
+
+        paddingRight: function () {
+          return 3;
+        },
+
+        paddingTop: function () {
+          return 3;
+        },
+
+        paddingBottom: function () {
+          return 3;
         }
-      ]
+      },
 
-    ]
-
-  },
-
-  layout: {
-
-    hLineWidth: function () {
-      return 0.8;
+      margin: [0, 5, 0, 10]
     },
-
-    vLineWidth: function () {
-      return 0.8;
-    },
-
-    paddingLeft: function () {
-      return 6;
-    },
-
-    paddingRight: function () {
-      return 6;
-    },
-
-    paddingTop: function () {
-      return 6;
-    },
-
-    paddingBottom: function () {
-      return 6;
-    }
-
-  },
-
-  margin: [0, 5, 0, 15]
-},
 
     // =====================================================
     // 2. DETALLE DE CAPACITACIÓN
     // =====================================================
 
     {
-  table: {
+      table: {
 
-    widths: ['35%', '32.5%', '32.5%'],
+        widths: ['35%', '32.5%', '32.5%'],
 
-    body: [
+        body: [
 
-      // TÍTULO
-      [
-        {
-          text: 'DETALLE DE CAPACITACIÓN',
-          style: 'tituloSeccion',
-          colSpan: 3,
-          alignment: 'left',
-          margin: [0, 5, 0, 5]
+          [
+            {
+              text: 'DETALLE DE CAPACITACIÓN',
+              style: 'tituloSeccion',
+              colSpan: 3,
+              alignment: 'left',
+              margin: [0, 5, 0, 5]
+            },
+            {},
+            {}
+          ],
+
+          [
+            {
+              text: 'Temáticas tentativas',
+              style: 'campo'
+            },
+            {
+              text: (tematicas || '')
+                .split(',')
+                .map((t: string) => t.trim())
+                .join('\n'),
+              colSpan: 2
+            },
+            {}
+          ],
+
+          [
+            {
+              text: 'Mes de ejecución',
+              style: 'campo'
+            },
+            mesEjecucion || '',
+            {
+              text: 'Modalidad: ' +
+                (formato.modalidad_nombre || formato.modalidad || ''),
+              style: 'campo'
+            }
+          ],
+
+          [
+            {
+              text: 'Número de personas',
+              style: 'campo'
+            },
+            numeroPersonas || '',
+            {
+              text: 'Carga horaria: ' + (cargaHoraria || ''),
+              style: 'campo'
+            }
+          ]
+
+        ]
+
+      },
+
+      layout: {
+        hLineWidth: function () {
+          return 0.8;
         },
-        {},
-        {}
-      ],
 
-      // TEMÁTICAS TENTATIVAS
-      [
-  {
-    text: 'Temáticas tentativas',
-    style: 'campo'
-  },
-  {
-    text: (tematicas || '')
-      .split(',')
-      .map((t: string) => t.trim())
-      .join('\n'),
-    colSpan: 2
-  },
-  {}
-],
-      // MES DE EJECUCIÓN Y MODALIDAD
-      [
-        {
-          text: 'Mes de ejecución',
-          style: 'campo'
+        vLineWidth: function () {
+          return 0.8;
         },
-        mesEjecucion || '',
-        {
-          text: 'Modalidad: ' + (formato.modalidad_nombre || formato.modalidad || ''),
-          style: 'campo'
+
+        paddingLeft: function () {
+          return 6;
+        },
+
+        paddingRight: function () {
+          return 3;
+        },
+
+        paddingTop: function () {
+          return 3;
+        },
+
+        paddingBottom: function () {
+          return 3;
         }
-      ],
+      },
 
-      // NÚMERO DE PERSONAS Y CARGA HORARIA
-      [
-        {
-          text: 'Número de personas',
-          style: 'campo'
-        },
-        numeroPersonas || '',
-        {
-          text: 'Carga horaria: ' +
-            (cargaHoraria || ''),
-          style: 'campo'
-        }
-      ]
-
-    ]
-
-  },
-
-  layout: {
-
-    hLineWidth: function () {
-      return 0.8;
+      margin: [0, 5, 0, 10]
     },
-
-    vLineWidth: function () {
-      return 0.8;
-    },
-
-    paddingLeft: function () {
-      return 6;
-    },
-
-    paddingRight: function () {
-      return 6;
-    },
-
-    paddingTop: function () {
-      return 6;
-    },
-
-    paddingBottom: function () {
-      return 6;
-    }
-
-  },
-
-  margin: [0, 5, 0, 15]
-},
 
     // =====================================================
     // 3. PROPUESTA
     // =====================================================
 
+    {
+      table: {
+
+        widths: ['35%', '32.5%', '32.5%'],
+
+        body: [
+
+          [
+            {
+              text: 'PROPUESTA',
+              style: 'tituloSeccion',
+              colSpan: 3,
+              alignment: 'left',
+              margin: [0, 5, 0, 5]
+            },
+            {},
+            {}
+          ],
+
+          [
+            {
+              text: 'Instructores tentativos',
+              style: 'campo'
+            },
+            {
+              text: (instructores || '')
+                .split(',')
+                .map((i: string) => i.trim())
+                .join('\n'),
+              colSpan: 2
+            },
+            {}
+          ],
+
+          [
+            {
+              text: 'Fecha de ejecución',
+              style: 'campo'
+            },
+            fechaEjecucion || '',
+            {
+              text: 'Inversión: ' +
+                (formato.formato1_inversion
+                  ? '$ ' + formato.formato1_inversion
+                  : ''),
+              style: 'campo'
+            }
+          ]
+
+        ]
+
+      },
+
+      layout: {
+        hLineWidth: function () {
+          return 0.8;
+        },
+
+        vLineWidth: function () {
+          return 0.8;
+        },
+
+        paddingLeft: function () {
+          return 6;
+        },
+
+        paddingRight: function () {
+          return 3;
+        },
+
+        paddingTop: function () {
+          return 3;
+        },
+
+        paddingBottom: function () {
+          return 3;
+        }
+      },
+
+      margin: [0, 5, 0, 10]
+    },
+
+    // =====================================================
+    // 4. CONSECUENCIAS
+    // =====================================================
+
+    {
+      table: {
+
+        widths: ['35%', '65%'],
+
+        body: [
+
+          [
+            {
+              text: 'CONSECUENCIAS POTENCIALES DE NO EJECUTAR EL EVENTO DE CAPACITACIÓN',
+              style: 'tituloSeccion',
+              colSpan: 2,
+              alignment: 'left',
+              margin: [0, 5, 0, 5]
+            },
+            {}
+          ],
+
+          [
+            {
+              text: consecuencias[0] || '',
+              colSpan: 2,
+              style: 'campo'
+            },
+            {}
+          ],
+
+          [
+            {
+              text: consecuencias[1] || '',
+              colSpan: 2,
+              style: 'campo'
+            },
+            {}
+          ],
+
+          [
+            {
+              text: consecuencias[2] || '',
+              colSpan: 2,
+              style: 'campo'
+            },
+            {}
+          ]
+
+        ]
+
+      },
+
+      layout: {
+        hLineWidth: function () {
+          return 0.8;
+        },
+
+        vLineWidth: function () {
+          return 0.8;
+        },
+
+        paddingLeft: function () {
+          return 3;
+        },
+
+        paddingRight: function () {
+          return 3;
+        },
+
+        paddingTop: function () {
+          return 3;
+        },
+
+        paddingBottom: function () {
+          return 3;
+        }
+      },
+
+      margin: [0, 5, 0, 10]
+    },
+
+    // =====================================================
+    // DOCUMENTOS ANEXADOS
+    // =====================================================
+
+    {
+      table: {
+
+        widths: ['33.33%', '33.33%', '33.34%'],
+
+        body: [
+
+          [
+            {
+              text: 'DOCUMENTOS ANEXOS',
+              style: 'tituloSeccion',
+              colSpan: 3,
+              alignment: 'left',
+              margin: [0, 5, 0, 5]
+            },
+            {},
+            {}
+          ],
+
+          [
+            {
+              text: documentos.actaDescripcion
+                ? 'Acta de trabajo: ' + documentos.actaDescripcion
+                : 'Acta de trabajo: [ ] Sí    [X] No',
+              style: 'campo',
+              alignment: 'center'
+            },
+
+            {
+              text: 'Acuerdo de calidad: ' +
+                this.estadoDocumento(documentos.acuerdo),
+              style: 'campo',
+              alignment: 'center',
+              link: this.urlArchivo(documentos.acuerdoRuta)
+            },
+
+            {
+              text: 'Criterio de calificación: ' +
+                this.estadoDocumento(documentos.criterio),
+              style: 'campo',
+              alignment: 'center',
+              link: this.urlArchivo(documentos.criterioRuta)
+            }
+          ]
+
+        ]
+
+      },
+
+      layout: {
+        hLineWidth: function () {
+          return 0.8;
+        },
+
+        vLineWidth: function () {
+          return 0.8;
+        },
+
+        paddingLeft: function () {
+          return 6;
+        },
+
+        paddingRight: function () {
+          return 3;
+        },
+
+        paddingTop: function () {
+          return 3;
+        },
+
+        paddingBottom: function () {
+          return 3;
+        }
+      },
+
+      margin: [0, 5, 0, 10]
+    },
+
+
+    // =====================================================
+    // 6. FIRMA
+    // =====================================================
+
 {
-  table: {
+  stack: [
 
-    widths: ['35%', '32.5%', '32.5%'],
-
-    body: [
-
-      // TÍTULO
-      [
+    // CUADRO REDONDEADO
+    {
+      canvas: [
         {
-          text: 'PROPUESTA',
-          style: 'tituloSeccion',
-          colSpan: 3,
-          alignment: 'left',
-          margin: [0, 5, 0, 5]
-        },
-        {},
-        {}
-      ],
-
-      // INSTRUCTORES
-      [
-  {
-    text: 'Instructores tentativos',
-    style: 'campo'
-  },
-  {
-    text: (instructores || '')
-      .split(',')
-      .map((i: string) => i.trim())
-      .join('\n'),
-    colSpan: 2
-  },
-  {}
-],
-
-      // FECHA E INVERSIÓN
-      [
-        {
-          text: 'Fecha de ejecución',
-          style: 'campo'
-        },
-        fechaEjecucion || '',
-        {
-          text: 'Inversión: ' +
-            (formato.formato1_inversion
-              ? '$ ' + formato.formato1_inversion
-              : ''),
-          style: 'campo'
+          type: 'rect',
+          x: 0,
+          y: 0,
+          w: 260,
+          h: 130,
+          r: 10,
+          lineWidth: 0.8
         }
       ]
-
-    ]
-
-  },
-
-  layout: {
-
-    hLineWidth: function () {
-      return 0.8;
     },
 
-    vLineWidth: function () {
-      return 0.8;
-    },
-
-    paddingLeft: function () {
-      return 6;
-    },
-
-    paddingRight: function () {
-      return 6;
-    },
-
-    paddingTop: function () {
-      return 6;
-    },
-
-    paddingBottom: function () {
-      return 6;
-    }
-
-  },
-
-  margin: [0, 5, 0, 15]
-},
-    // =====================================================
-    // 4. Consecuencias
-    // =====================================================
- {
-  table: {
-
-    widths: ['35%', '65%'],
-
-    body: [
-
-      // TÍTULO 
-      [
+    // CONTENIDO DENTRO DEL CUADRO
+    {
+      stack: [
         {
-          text: 'CONSECUENCIAS POTENCIALES DE NO EJECUTAR EL EVENTO DE CAPACITACIÓN',
-          style: 'tituloSeccion',
-          colSpan: 2,
+          text: '\n\n\n\n\n\n'
+        },
+        {
+          text: '_____________________________________________',
           alignment: 'left',
-          margin: [0, 5, 0, 5]
+          margin: [30, 0, 0, 4]
         },
-        {}
-      ],
-
-      // CONSECUENCIA 1
-     [
-  {
-    text: consecuencias[0] || '',
-    colSpan: 2,
-    style: 'campo'
-  },
-  {}
-],
-
-[
-  {
-    text: consecuencias[1] || '',
-    colSpan: 2,
-    style: 'campo'
-  },
-  {}
-],
-
-[
-  {
-    text: consecuencias[2] || '',
-    colSpan: 2,
-    style: 'campo'
-  },
-  {}
-]
-
-    ]
-
-  },
-
-  layout: {
-
-    hLineWidth: function () {
-      return 0.8;
-    },
-
-    vLineWidth: function () {
-      return 0.8;
-    },
-
-    paddingLeft: function () {
-      return 6;
-    },
-
-    paddingRight: function () {
-      return 6;
-    },
-
-    paddingTop: function () {
-      return 6;
-    },
-
-    paddingBottom: function () {
-      return 6;
-    }
-
-  },
-
-  margin: [0, 5, 0, 15]
-},
-
-
-  // =====================================================
-  // DOCUMENTOS ANEXADOS
-  // =====================================================
-
- {
-  table: {
-
-    widths: ['33.33%', '33.33%', '33.34%'],
-
-    body: [
-
-      // TÍTULO 
-      [
         {
-          text: 'DOCUMENTOS ANEXOS',
-          style: 'tituloSeccion',
-          colSpan: 3,
+          text: 'ASISTENTE DE PROCESOS DE CAPACITACIÓN',
+          bold: true,
+          fontSize: 8,
           alignment: 'left',
-          margin: [0, 5, 0, 5]
+          margin:[40, 0, 0, 4]
         },
-        {},
-        {}
-      ],
 
-      // DOCUMENTOS ANEXOS EN UNA SOLA FILA
-      [
         {
-          text: documentos.actaDescripcion
-            ? 'Acta de trabajo: ' + documentos.actaDescripcion
-            : 'Acta de trabajo: [ ] Sí    [X] No',
-          style: 'campo',
-          alignment: 'center'
+          text :'DIRECCIÓN DE EDUCACIÓN CONTINUA, A DISTANCIA Y VIRTUAL',
+          fontSize:7,
+          alignment:'left',
+          margin:[30, 0, 0, 4]
         },
+
         {
-          text: 'Acuerdo de calidad: ' + this.estadoDocumento(documentos.acuerdo),
-          style: 'campo',
-          alignment: 'center',
-          link: this.urlArchivo(documentos.acuerdoRuta)
-        },
-        {
-          text: 'Criterio de calificación: ' + this.estadoDocumento(documentos.criterio),
-          style: 'campo',
-          alignment: 'center',
-          link: this.urlArchivo(documentos.criterioRuta)
+          text: '(DEaDV)',
+          fontSize:7,
+          alignment:'left',
+          margin:[120, 0, 0, 4]
         }
-      ]
 
-    ]
+      ],
 
-  },
-
-  layout: {
-
-    hLineWidth: function () {
-      return 0.8;
-    },
-
-    vLineWidth: function () {
-      return 0.8;
-    },
-
-    paddingLeft: function () {
-      return 6;
-    },
-
-    paddingRight: function () {
-      return 6;
-    },
-
-    paddingTop: function () {
-      return 6;
-    },
-
-    paddingBottom: function () {
-      return 6;
+      width: 260,
+      margin: [0, -115, 0, 0]
     }
 
-  },
-
-  margin: [0, 5, 0, 15]
-}
   ],
 
-    
- 
+  alignment: 'left',
+  margin: [0, 5, 0, 0]
+},
+ {
+      text: 'NSIB: Nivel de Sensibilidad de la Información MEDIO',
+      bold: false,
+      fontSize: 9,
+      alignment: 'left',
+      margin: [20, 5, 0, 0]
+    }
+
+  ],
 
   // =====================================================
   // ESTILOS
@@ -865,13 +969,9 @@ console.log('================================');
 
   },
 
-
   defaultStyle: {
-
     fontSize: 9
-
   },
-
 
   // =====================================================
   // PIE DE PÁGINA
@@ -883,20 +983,28 @@ console.log('================================');
   ) {
 
     return {
+      stack: [
 
-      text:
-        'Página ' +
-        currentPage +
-        ' de ' +
-        pageCount,
+        {
+          image: 'logoPiePagina',
+          width: 500,
+          alignment: 'center',
+          margin: [0, 40, 0, 5]
+        },
 
-      alignment: 'center',
-
-      fontSize: 8,
-
-      margin: [0, 10, 0, 0]
-
+      ]
     };
+
+  },
+
+  // =====================================================
+  // IMÁGENES
+  // =====================================================
+
+  images: {
+
+    logoEncabezado,
+    logoPiePagina
 
   }
 
