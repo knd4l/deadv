@@ -14,7 +14,7 @@
                     FORMATO UNO
                     <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
                 </a>
-                <div class="collapse" id="collapseUsers" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordionu">
+                <div class="collapse" id="collapseUsers" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
                     <nav class="sb-sidenav-menu-nested nav">
                         <a class="nav-link" routerLink="formatouno"> Crear formato</a>
                         <a class="nav-link" routerLink="verformatouno">Ver formato</a>
@@ -85,6 +85,38 @@
                       <a class="nav-link" routerLink="verdeadv">Ver Formularios</a>
                   </nav>
               </div>
+
+              <!--SE AGREGO EL FORMATO SEIS -->
+              <a class="nav-link collapsed" 
+                 href="#FormatoSeisDeadv" 
+                 data-bs-toggle="collapse"
+                 role="button" 
+                 data-bs-target="#FormatoSeisDeadv" 
+                 aria-expanded="false" 
+                 aria-controls="FormatoSeisDeadv">
+
+                <div class="sb-nav-link-icon">
+                    <i class="fa fa-columns fa-lg"></i>
+                </div>
+
+                  FORMATO SEIS
+
+                <div class="sb-sidenav-collapse-arrow">
+                    <i class="fas fa-angle-down"></i>
+                </div>
+              </a>
+              <div  class="collapse" 
+                    id="FormatoSeisDeadv" 
+                    aria-labelledby="headingOne" 
+                    data-bs-parent="#sidenavAccordion">
+
+                  <nav class="sb-sidenav-menu-nested nav">
+                      <a class="nav-link" routerLink="creardeadv">Crear formulario</a>
+                      <a class="nav-link" routerLink="verdeadv">Ver Formularios</a>
+                  </nav>
+              </div>
+
+              <!--PERFIL-->
                 <a routerLink="/miperfil" class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapsePerfil" aria-expanded="true" aria-controls="collapseLayoutperfil">
                   <div routerLink="/miperfil" class="sb-nav-link-icon"><i class="fa fa-street-view fa-lg"></i></div>
                   MI PERFIL

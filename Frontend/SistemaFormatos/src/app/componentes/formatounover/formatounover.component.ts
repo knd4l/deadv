@@ -20,6 +20,8 @@ export class FormatounoverComponent implements OnInit {
   tiposNecesidad: any[] = [];
   usuario: any = [];
   usersAux: any = [];
+  tematicasSeleccionadas: any[] = []; //Para almacenar las temáticas seleccionadas
+  formatoIdSeleccionado: any = null; //Guarda el ID del formato que pertenece a la tematica
 
   index: number = 1;
   pages: number = 1;
@@ -212,6 +214,56 @@ export class FormatounoverComponent implements OnInit {
     return ruta.startsWith('http') ? ruta : `http://localhost${ruta}`;
   }
 
+  idrequerimiento: any;
+  /*abrirModalResponsable(fnumero: any): void {
+
+    this.idrequerimiento = fnumero;
+
+    console.log('id:', this.idrequerimiento);
+
+  }*/
+
+    //Se convierte el string a arreglo 
+  abrirModalResponsable(tematicas: string){
+     console.log('TEMATICAS RECIBIDAS:', tematicas);
+    this.tematicasSeleccionadas = tematicas?tematicas.split(',').map(t=>t.trim()):[];
+    this.tematicaSeleccionada = '';
+  }
+
+  //Gaurda la tematica final nombre del curso
+
+  guardarTematicaFinal(){
+    if(!this.tematicaSeleccionada){
+      console.log("Debe seleccionar una tematica")
+      return;
+    }
+
+    const datos={
+      formato1_id:this.formatoIdSeleccionado,
+      tematica: this.tematicaSeleccionada
+    };
+
+    console.log('Datos a guardar:', datos);
+  }
+
+
+
+  //Metodo para seleccionar una temática y almacenarla en la variable tematicaSeleccionada
+  tematicaSeleccionada: string = '';
+  seleccionarTematica(tematica :string){
+    this.tematicaSeleccionada=tematica;
+  }
+
+  // ==========================================
+// VALIDAR TEMÁTICAS
+// ==========================================
+validarTematicas(formato: any): void {
+
+  console.log('FORMATO A VALIDAR:', formato);
+  console.log('TEMÁTICAS:', formato.formato1_tematicas);
+
+}
+
 
   // ==========================================
   // GENERAR / VER PDF
@@ -332,6 +384,8 @@ console.log('================================');*/
     'fecha_ejecucion_reporte'
   ]);
 
+  
+
   const consecuencias = this.getConsecuencias(formato);
   const documentos = this.getDocumentos(formato);
   const tiposNecesidad = this.textoTiposNecesidad(formato);
@@ -346,6 +400,8 @@ console.log('================================');*/
 
   const logoPiePagina = await this.imagenBase64(
   'assets/img/footer.jpeg');
+
+  
 
 
   // =====================================================

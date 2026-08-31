@@ -5,6 +5,80 @@
 
       <main class="container-fluid px-4">
 
+        <!-- Modal Responsable-->
+          <div class="modal fade" 
+                id="exampleModalRespons" 
+                tabindex="-1" 
+                aria-labelledby="exampleModalRespons"
+                aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title text-danger" id="exampleModalRespons">Tematicas Tentativas</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+            <div class="modal-body">
+            <form>
+            
+
+            <ul style="cursor: pointer"  class="form-autocomplete-suggestions"  id="some-list"  role="listbox"  aria-label="Sugerencias"  tabindex="-1">
+           <li 
+              *ngFor="let tematica of tematicasSeleccionadas"
+              (click)="seleccionarTematica(tematica)"
+              style="padding: 0.25rem 1.5rem; font-size: 95%;" 
+              role="option">
+
+              {{ tematica }}
+
+            </li>
+            </ul>
+             <!-- USUARIO SELECCIONADO -->
+              <div
+              *ngIf="tematicaSeleccionada"                                                      
+              class="alert alert-success mt-3">
+
+              <strong>tematica seleccionada:</strong>
+              <br>
+              {{ tematicaSeleccionada }}
+
+            </div>
+            <div class="mb-3">
+            <input type="search" class="form-control form-control-warning" 
+                  id="inputcedulamodalresp"
+                  placeholder="Defina el nombre del curso" 
+                  [value]="tematicaSeleccionada">
+            </div>
+          <!-- BOTONES -->
+          <div class="d-flex align-items-right justify-content-between mt-4 mb-0">
+
+            <button
+              type="button"
+              class="btn btn-rojo"
+              tabindex="-1" data-bs-dismiss="modal"
+              >
+
+              Cancelar
+
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-azul"
+              (click)="guardarTematicaFinal()">
+              Guardar
+
+            </button>
+
+          </div>
+          </form>
+
+                 </div>
+
+                    </div>
+                          </div>
+                              </div>
+
+
         <!-- TÍTULO -->
         <div class="card shadow border-0 my-4">
           <div class="card-header bg-institucional text-center">
@@ -23,8 +97,9 @@
                     <th>Institución</th>
                     <th>Modalidad</th>
                     <th>Contacto</th>
-                    <th>Teléfono</th>
+                    <th>Temáticas</th>
                     <th>Acciones</th>
+                    <th>Validaciones</th>
                   </tr>
                 </thead>
 
@@ -35,20 +110,34 @@
                     <td>{{ formato.formato1_institucion }}</td>
                     <td>{{ formato.modalidad_nombre }}</td>
                     <td>{{ formato.formato1_persona_contacto }}</td>
-                    <td>{{ formato.formato1_telefono }}</td>
+                    <td>{{ formato.formato1_tematicas }}</td>
                     <td>
                       <button
                         class="btn btn-sm btn-institucional"
                         (click)="verFormularioPDF(formato.id)">
                         <i class="fa fa-file-pdf"></i> Ver
+                      </button>    
+                    </td>
+
+                    <!-- NUEVA COLUMNA: VALIDACIONES -->
+                    <td>
+                      
+                      <button
+                        class="btn btn-sm btn-institucional"
+                        (click)="abrirModalResponsable(formato.formato1_tematicas)"
+                        data-bs-toggle="modal"
+                        data-bs-target="#exampleModalRespons">     
+                        Temática
                       </button>
                     </td>
                   </tr>
 
                   <tr *ngIf="listaformatos1?.length === 0">
-                    <td colspan="6" class="text-muted text-center">
+                    <td colspan="7" class="text-muted text-center">
                       No existen registros
                     </td>
+
+                    
                   </tr>
 
                 </tbody>
@@ -106,5 +195,13 @@
   background-color: var(--institucional-sec);
   color: #fff;
 }
+
+/*"Validar temáticas" aparezca en dos líneas */
+.boton-validar {
+  width: 90px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
 
 </style>
